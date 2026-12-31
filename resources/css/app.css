@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Public Sans', 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* Institutional Design Tokens (Provisional Plateau State EoDB tokens — PRD Section 11.3) */
+    --color-ink: #182B3A;
+    --color-ink-muted: #4A5B68;
+    --color-primary: #1E5A50;
+    --color-primary-hover: #16443D;
+    --color-primary-soft: #E8F1EF;
+    --color-accent: #B4873B;
+    --color-accent-soft: #FAF4E8;
+    --color-canvas: #F6F7F5;
+    --color-surface: #FFFFFF;
+    --color-border: #D9DEE2;
+    --color-error: #A52A2A;
+    --color-error-soft: #FDF2F2;
+    --color-success: #246B45;
+    --color-success-soft: #ECF6F0;
+    --color-warning: #8A5A00;
+    --color-warning-soft: #FEF8E7;
+    --color-info: #1D4E7A;
+    --color-info-soft: #EEF4FA;
+}
+
+@layer base {
+    html {
+        color: var(--color-ink);
+        background-color: var(--color-canvas);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 50;
+        background: var(--color-ink);
+        color: #ffffff;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+    }
+
+    .skip-link:focus {
+        left: 0.75rem;
+        top: 0.75rem;
+    }
+}

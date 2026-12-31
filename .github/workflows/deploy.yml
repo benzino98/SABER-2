@@ -1,0 +1,95 @@
+name: Deploy to Shared Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Run database seeders (RolePermissionSeeder & DocumentLibrarySeeder)'
+        required: false
+        default: 'false'
+        type: boolean
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy (Core + public_html/saber-2)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, fileinfo, openssl, tokenizer, bcmath
+          coverage: none
+
+      - name: Install Composer production dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install NPM dependencies & build Vite assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy core Laravel files outside public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./
+          server-dir: ${{ vars.FTP_CORE_DIR || '/saber-2/' }}
+          exclude: |
+            public/**
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            node_modules/**
+            tests/**
+            .env
+            .env.*
+            storage/logs/*.log
+            storage/framework/cache/data/**
+            storage/framework/sessions/**
+            storage/framework/views/**
+            database/*.sqlite
+            phpunit.xml
+            .phpunit.result.cache
+            README.md
+            DEPLOYMENT.md
+            SABER_PRD.md
+            TRACEABILITY.md
+
+      - name: Deploy public files into public_html/saber-2
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./public/
+          server-dir: ${{ vars.FTP_PUBLIC_DIR || '/public_html/saber-2/' }}
+          exclude: |
+            storage/**
+            hot
+
+      - name: Run post-deployment script
+        run: |
+          DEPLOY_URL="${{ secrets.APP_DEPLOY_URL }}"
+          if [ "${{ github.event.inputs.seed }}" = "true" ]; then
+            DEPLOY_URL="${DEPLOY_URL}?seed=1"
+          fi
+          curl --fail --show-error --silent \
+            -X POST \
+            -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \
+            "$DEPLOY_URL"

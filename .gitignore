@@ -21,3 +21,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+/DEPLOYMENT.md
+/SABER_PRD.md
+/TRACEABILITY.md

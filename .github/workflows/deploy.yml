@@ -84,6 +84,7 @@ jobs:
             hot
 
       - name: Run post-deployment script
+        continue-on-error: true
         run: |
           DEPLOY_URL="${{ secrets.APP_DEPLOY_URL }}?token=${{ secrets.DEPLOY_TOKEN }}"
           if [ "${{ github.event.inputs.seed }}" = "true" ]; then

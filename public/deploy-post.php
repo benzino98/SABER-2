@@ -16,9 +16,11 @@ use Illuminate\Support\Facades\Artisan;
 
 header('Content-Type: application/json; charset=utf-8');
 
-$basePath = is_dir(__DIR__.'/../../saber-2/vendor')
-    ? __DIR__.'/../../saber-2'
-    : dirname(__DIR__);
+$basePath = match (true) {
+    is_dir(__DIR__.'/core/vendor') => __DIR__.'/core',
+    is_dir(__DIR__.'/../../saber-2/vendor') => __DIR__.'/../../saber-2',
+    default => dirname(__DIR__),
+};
 
 if (! file_exists($basePath.'/vendor/autoload.php')) {
     http_response_code(500);

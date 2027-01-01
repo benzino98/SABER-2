@@ -5,9 +5,11 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-$corePath = is_dir(__DIR__.'/../../saber-2/vendor')
-    ? __DIR__.'/../../saber-2'
-    : dirname(__DIR__);
+$corePath = match (true) {
+    is_dir(__DIR__.'/core/vendor') => __DIR__.'/core',
+    is_dir(__DIR__.'/../../saber-2/vendor') => __DIR__.'/../../saber-2',
+    default => dirname(__DIR__),
+};
 
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = $corePath.'/storage/framework/maintenance.php')) {

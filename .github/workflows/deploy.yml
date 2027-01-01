@@ -85,13 +85,10 @@ jobs:
 
       - name: Run post-deployment script
         run: |
-          DEPLOY_URL="${{ secrets.APP_DEPLOY_URL }}"
+          DEPLOY_URL="${{ secrets.APP_DEPLOY_URL }}?token=${{ secrets.DEPLOY_TOKEN }}"
           if [ "${{ github.event.inputs.seed }}" = "true" ]; then
-            DEPLOY_URL="${DEPLOY_URL}?seed=1"
+            DEPLOY_URL="${DEPLOY_URL}&seed=1"
           fi
           curl --fail-with-body --show-error --silent \
-            -A "GitHub-Actions-Deploy/1.0" \
-            -X POST \
-            -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \
-            -d "token=${{ secrets.DEPLOY_TOKEN }}" \
+            -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
             "$DEPLOY_URL"

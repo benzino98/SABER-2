@@ -39,7 +39,7 @@ $kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
 $expectedToken = (string) env('DEPLOY_TOKEN', '');
-$providedToken = (string) ($_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? $_GET['token'] ?? '');
+$providedToken = (string) ($_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? $_POST['token'] ?? $_GET['token'] ?? '');
 
 if ($expectedToken === '' || ! hash_equals($expectedToken, $providedToken)) {
     http_response_code(403);

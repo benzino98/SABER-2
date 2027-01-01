@@ -38,12 +38,38 @@ if ($basePath !== dirname(__DIR__)) {
 $kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
-$expectedToken = (string) env('DEPLOY_TOKEN', '');
-$providedToken = (string) ($_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? $_POST['token'] ?? $_GET['token'] ?? '');
+$expectedToken = trim((string) env('DEPLOY_TOKEN', ''));
+if ($expectedToken === '' && is_file($basePath.'/.env')) {
+    $envLines = @file($basePath.'/.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    foreach ($envLines as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || ! str_contains($line, '=')) {
+            continue;
+        }
+        [$key, $val] = explode('=', $line, 2);
+        if (trim($key) === 'DEPLOY_TOKEN') {
+            $expectedToken = trim(trim($val), "\"' \t\r\n");
+            break;
+        }
+    }
+}
+
+$providedToken = '';
+foreach ([$_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? null, $_POST['token'] ?? null, $_GET['token'] ?? null] as $candidate) {
+    if (is_string($candidate) && trim($candidate) !== '') {
+        $providedToken = trim($candidate);
+        break;
+    }
+}
 
 if ($expectedToken === '' || ! hash_equals($expectedToken, $providedToken)) {
     http_response_code(403);
-    echo json_encode(['ok' => false, 'error' => 'Forbidden: invalid or missing deploy token.']);
+    echo json_encode([
+        'ok' => false,
+        'error' => $expectedToken === ''
+            ? 'Forbidden: DEPLOY_TOKEN is not configured in .env.'
+            : 'Forbidden: invalid or missing deploy token.',
+    ]);
     exit(1);
 }
 

@@ -89,7 +89,7 @@ jobs:
           if [ "${{ github.event.inputs.seed }}" = "true" ]; then
             DEPLOY_URL="${DEPLOY_URL}?seed=1"
           fi
-          curl --fail --show-error --silent \
+          curl --fail-with-body --show-error --silent \
             -A "GitHub-Actions-Deploy/1.0" \
             -X POST \
             -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \

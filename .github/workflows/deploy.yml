@@ -14,7 +14,7 @@ on:
 
 jobs:
   build-and-deploy:
-    name: Build & Deploy (core + public)
+    name: Build & Deploy (Core + public_html/saber-2)
     runs-on: ubuntu-latest
 
     steps:
@@ -42,26 +42,14 @@ jobs:
           npm ci
           npm run build
 
-      - name: Create core directory .htaccess protection
-        run: |
-          cat << 'EOF' > .htaccess
-          <IfModule mod_authz_core.c>
-              Require all denied
-          </IfModule>
-          <IfModule !mod_authz_core.c>
-              Order allow,deny
-              Deny from all
-          </IfModule>
-          EOF
-
-      - name: Deploy core Laravel files to /core/
+      - name: Deploy core Laravel files outside public_html
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
-          server-dir: /core/
+          server-dir: ${{ vars.FTP_CORE_DIR || '/saber-2/' }}
           exclude: |
             public/**
             **/.git*
@@ -83,16 +71,15 @@ jobs:
             SABER_PRD.md
             TRACEABILITY.md
 
-      - name: Deploy public files to /
+      - name: Deploy public files into public_html/saber-2
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./public/
-          server-dir: /
+          server-dir: ${{ vars.FTP_PUBLIC_DIR || '/public_html/saber-2/' }}
           exclude: |
-            core/**
             storage/**
             hot
 
